@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}NapierPost | {{ post.title }}{% endblock %}
+{% block meta_description %}Read: {{ post.title }} on NapierPost.{% endblock %}
+
+{% block content %}
+
+<article class="post-hero">
+  {% if post.image_path %}
+    <img src="{{ url_for('static', filename=post.image_path) }}" alt="{{ post.title }}">
+  {% else %}
+    <img src="{{ url_for('static', filename='images/post_placeholder.jpg') }}" alt="Post image">
+  {% endif %}
+
+  <div class="post-body">
+    <h1>{{ post.title }}</h1>
+
+    <div class="post-meta">
+      <span class="badge">{{ post.category }}</span>
+      <span class="badge">
+        By {{ post.author.username if post.author else "Unknown" }}
+      </span>
+      <span class="badge">
+        {{ post.published_at.strftime("%d %b %Y") if post.published_at else post.created_at.strftime("%d %b %Y") }}
+      </span>
+    </div>
+
+    <div class="post-content" style="white-space:pre-line;">
+      {{ post.content }}
+    </div>
+  </div>
+</article>
+
+<section class="comments">
+  <h2>Comments</h2>
+
+  {% if comments %}
+    {% for c in comments %}
+      <div class="comment">
+        <div class="comment-header">
+          <span>{{ c.author.username if c.author else "User" }}</span>
+          <span>{{ c.created_at.strftime("%d %b %Y, %H:%M") }}</span>
+        </div>
+        <div class="comment-body" style="white-space:pre-line;">{{ c.body }}</div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="muted">No comments yet. Be the first to reply.</p>
+  {% endif %}
+
+  <div class="spacer-12"></div>
+
+  {% if current_user.is_authenticated %}
+    <form id="commentForm" class="form comment-form" method="post" action="{{ url_for('single_post', id=post.id) }}">
+      <div class="field">
+        <label for="commentBody">Add a comment</label>
+        <textarea id="commentBody" name="comment" placeholder="Write your comment here..."></textarea>
+        <div class="error"></div>
+      </div>
+      <button class="btn primary" type="submit">Post Comment</button>
+    </form>
+  {% else %}
+    <div class="alert warning">
+      Please <a class="card-link" href="{{ url_for('signin') }}">sign in</a> to comment.
+    </div>
+  {% endif %}
+</section>
+
+{% endblock %}

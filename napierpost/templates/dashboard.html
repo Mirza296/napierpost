@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}NapierPost | Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="spread">
+  <h2>Dashboard</h2>
+  <a class="btn small primary" href="{{ url_for('add_post') }}">Add New Post</a>
+</div>
+
+{% if current_user.is_admin %}
+  <div class="spacer-12"></div>
+
+  <div class="dashboard-grid">
+    <div class="card stat">
+      <div class="value">{{ total_users }}</div>
+      <div class="label">Total Users</div>
+    </div>
+    <div class="card stat">
+      <div class="value">{{ total_posts }}</div>
+      <div class="label">Total Posts</div>
+    </div>
+    <div class="card stat">
+      <div class="value">{{ blocked_users }}</div>
+      <div class="label">Blocked Users</div>
+    </div>
+    <div class="card stat">
+      <div class="value">{{ blocked_posts }}</div>
+      <div class="label">Blocked Posts</div>
+    </div>
+  </div>
+{% endif %}
+
+<div class="spacer-16"></div>
+
+<h3>Your Posts</h3>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Category</th>
+        <th>Status</th>
+        <th>Date</th>
+        <th style="width:220px;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for post in posts %}
+        <tr>
+          <td>{{ post.title }}</td>
+          <td>{{ post.category }}</td>
+          <td>
+            {% if post.status == "published" %}
+              <span class="badge brand">Published</span>
+            {% elif post.status == "draft" %}
+              <span class="badge">Draft</span>
+            {% else %}
+              <span class="badge danger">Blocked</span>
+            {% endif %}
+          </td>
+          <td>{{ post.created_at.strftime("%d %b %Y") }}</td>
+          <td>
+            <div class="table-actions">
+
+              <a class="btn small ghost" href="{{ url_for('single_post', id=post.id) }}">View</a>
+
+              <form method="post" action="{{ url_for('delete_post', post_id=post.id) }}">
+                <button class="btn small danger" type="submit">Delete</button>
+              </form>
+
+              {% if current_user.is_admin and post.status != "blocked" %}
+                <form method="post" action="{{ url_for('block_post', post_id=post.id) }}">
+                  <button class="btn small" type="submit">Block Post</button>
+                </form>
+              {% endif %}
+
+            </div>
+          </td>
+        </tr>
+      {% else %}
+        <tr>
+          <td colspan="5" class="muted">No posts created yet.</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if current_user.is_admin and users is defined %}
+  <div class="spacer-24"></div>
+  <h3>Users</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Status</th>
+          <th style="width:160px;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+          <tr>
+            <td>{{ u.username }}</td>
+            <td>{{ u.email }}</td>
+            <td>{{ u.status }}</td>
+            <td>
+              {% if not u.is_admin and u.status != "blocked" %}
+                <form method="post" action="{{ url_for('block_user', user_id=u.id) }}">
+                  <button class="btn small danger" type="submit">Block User</button>
+                </form>
+              {% else %}
+                <span class="small muted">—</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+
+{% endblock %}

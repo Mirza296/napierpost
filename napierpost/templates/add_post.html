@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}NapierPost | Add Post{% endblock %}
+
+{% block content %}
+
+<div class="spread">
+  <h2>Create a New Post</h2>
+  <a class="btn small ghost" href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+</div>
+
+<div class="spacer-12"></div>
+
+<form id="postForm" method="post" enctype="multipart/form-data" action="{{ url_for('add_post') }}">
+  <div class="editor">
+
+    <div class="dropzone card">
+      <div class="preview">
+        <img id="imagePreview" src="{{ url_for('static', filename='images/post_placeholder.jpg') }}" alt="Preview">
+      </div>
+
+      <div class="field">
+        <label for="postImage">Post Image</label>
+        <input id="postImage" name="image" type="file" accept="image/*">
+        <div class="error"></div>
+      </div>
+
+      <p class="help">Choose a clear image that matches your post.</p>
+    </div>
+
+    <div class="card form-card">
+      <div class="form">
+
+        <div class="field">
+          <label for="postTitle">Title</label>
+          <input id="postTitle" name="title" type="text" placeholder="Enter post title">
+          <div class="error"></div>
+        </div>
+
+        <div class="field">
+          <label for="postContent">Content</label>
+          <textarea id="postContent" name="content" placeholder="Write your post here..."></textarea>
+          <div class="error"></div>
+        </div>
+
+        <div class="meta-grid">
+          <div class="field">
+            <label for="postCategory">Category</label>
+            <select id="postCategory" name="category">
+              <option value="">Choose category</option>
+              <option>Technology</option>
+              <option>Education</option>
+              <option>Lifestyle</option>
+              <option>Travel</option>
+              <option>Health</option>
+              <option>Other</option>
+            </select>
+            <div class="error"></div>
+          </div>
+
+          <div class="field">
+            <label for="postDate">Publish Date (optional)</label>
+            <input id="postDate" name="publish_date" type="date">
+            <div class="error"></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="postTags">Tags (comma-separated)</label>
+          <input id="postTags" name="tags" type="text" placeholder="e.g. flask, blog, ui">
+          <div class="error"></div>
+        </div>
+
+        <div class="toolbar">
+          <button class="btn ghost" type="submit" name="action" value="draft">Save Draft</button>
+          <button class="btn primary" type="submit" name="action" value="publish">Publish</button>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</form>
+
+{% endblock %}

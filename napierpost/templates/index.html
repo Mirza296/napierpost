@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}NapierPost | Home{% endblock %}
+{% block meta_description %}Read the latest posts on NapierPost and join the discussion.{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+  <img src="{{ url_for('static', filename='images/blogs.png') }}" alt="NapierPost cover">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-meta">
+      <span class="badge brand">Welcome</span>
+      <span class="badge">to NapierPost Blog</span>
+    </div>
+    <h1 class="hero-title">Share ideas. Read stories. Comment freely.</h1>
+    <p class="small" style="color:#fff; max-width:700px;">
+      NapierPost is a simple blogging space where authors publish posts, readers browse by topic,
+      and conversations grow through comments. Everything is kept clear and easy to use.
+    </p>
+  </div>
+</section>
+
+<div class="spacer-16"></div>
+
+<section class="about-strip">
+  <div class="icon">NP</div>
+  <div>
+    <h2>About NapierPost</h2>
+    <p class="muted">
+      This site is built as a minimal blogging project using Flask, Jinja templates, and SQLite.
+      It focuses on the core tasks only: writing posts, browsing posts, and discussing posts safely.
+    </p>
+  </div>
+</section>
+
+<div class="spacer-24"></div>
+
+<section>
+  <div class="spread">
+    <h2>Latest Posts</h2>
+    <a class="btn small ghost" href="{{ url_for('posts') }}">View All</a>
+  </div>
+
+  <div class="spacer-12"></div>
+
+  {% if posts %}
+    <div class="grid grid-3">
+      {% for post in posts %}
+        <article class="card">
+          <div class="card-thumb">
+            {% if post.image_path %}
+              <img src="{{ url_for('static', filename=post.image_path) }}" alt="{{ post.title }}">
+            {% else %}
+              <img src="{{ url_for('static', filename='images/post_placeholder.jpg') }}" alt="Post image">
+            {% endif %}
+          </div>
+          <div class="card-body">
+            <div class="badge">{{ post.category }}</div>
+            <h3 class="card-title">{{ post.title }}</h3>
+            <p class="card-sub">
+              {{ (post.content[:120] ~ "...") if post.content|length > 120 else post.content }}
+            </p>
+            <div class="card-actions">
+              <a class="card-link" href="{{ url_for('single_post', id=post.id) }}">Read more →</a>
+              <span class="small muted">
+                {{ post.published_at.strftime("%d %b %Y") if post.published_at else post.created_at.strftime("%d %b %Y") }}
+              </span>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert warning">No posts yet. Check back soon.</div>
+  {% endif %}
+</section>
+
+{% endblock %}

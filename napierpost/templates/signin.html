@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}NapierPost | Sign In{% endblock %}
+
+{% block content %}
+<div class="form-wrap">
+  <div class="card form-card">
+    <h2 class="form-title">Sign In</h2>
+    <p class="small muted" style="text-align:center;">
+      Welcome back. Please enter your details.
+    </p>
+
+    <form id="signinForm" class="form" method="post" action="{{ url_for('signin') }}">
+      <div class="field">
+        <label for="signinEmail">Email</label>
+        <input id="signinEmail" name="email" type="email" placeholder="you@example.com">
+        <div class="error"></div>
+      </div>
+
+      <div class="field">
+        <label for="signinPassword">Password</label>
+        <input id="signinPassword" name="password" type="password" placeholder="Your password">
+        <div class="error"></div>
+      </div>
+
+      <button class="btn primary" type="submit">Sign In</button>
+
+      <p class="small muted" style="text-align:center;">
+        New here? <a class="card-link" href="{{ url_for('signup') }}">Create an account</a>
+      </p>
+    </form>
+  </div>
+</div>
+{% endblock %}

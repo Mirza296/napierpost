@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}NapierPost | Posts{% endblock %}
+
+{% block content %}
+
+<h2>All Posts</h2>
+<p class="muted">Use the filters to find posts you want to read.</p>
+
+<div class="spacer-12"></div>
+
+<div class="posts-layout">
+
+  <aside class="filters">
+    <form method="get" action="{{ url_for('posts') }}" class="form" style="gap:10px;">
+
+      <div class="field">
+        <label for="filterTitle">Title</label>
+        <input id="filterTitle" name="title" type="search" placeholder="Search title"
+               value="{{ request.args.get('title','') }}">
+      </div>
+
+      <div class="field">
+        <label for="filterCategory">Category</label>
+        <select id="filterCategory" name="category">
+          <option value="">All categories</option>
+          {% for c in ["Technology","Education","Lifestyle","Travel","Health","Other"] %}
+            <option value="{{ c }}" {% if request.args.get('category') == c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="filterDate">Date</label>
+        <input id="filterDate" name="date" type="date" value="{{ request.args.get('date','') }}">
+      </div>
+
+      <div class="filters-actions">
+        <button class="btn small primary" type="submit">Apply</button>
+        <a class="btn small ghost" href="{{ url_for('posts') }}">Reset</a>
+      </div>
+
+    </form>
+  </aside>
+
+  <section>
+    {% if posts %}
+      <div class="posts-grid">
+        {% for post in posts %}
+          <article class="card">
+            <div class="card-thumb">
+              {% if post.image_path %}
+                <img src="{{ url_for('static', filename=post.image_path) }}" alt="{{ post.title }}">
+              {% else %}
+                <img src="{{ url_for('static', filename='images/post_placeholder.jpg') }}" alt="Post image">
+              {% endif %}
+            </div>
+            <div class="card-body">
+              <div class="badge">{{ post.category }}</div>
+              <h3>{{ post.title }}</h3>
+              <p class="card-sub">
+                {{ (post.content[:140] ~ "...") if post.content|length > 140 else post.content }}
+              </p>
+              <div class="card-actions">
+                <a class="card-link" href="{{ url_for('single_post', id=post.id) }}">Open post →</a>
+                <span class="small muted">{{ post.created_at.strftime("%d %b %Y") }}</span>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="alert warning">No results found for your filters.</div>
+    {% endif %}
+  </section>
+
+</div>
+
+{% endblock %}
